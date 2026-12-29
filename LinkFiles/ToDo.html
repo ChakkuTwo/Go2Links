@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My First To-Do App (v1)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100 text-slate-800 flex items-start justify-center p-4 sm:p-8">
+  <main class="w-full max-w-lg bg-white/95 backdrop-blur rounded-3xl shadow-[0_14px_34px_-10px_rgba(37,99,235,0.22)] border border-blue-200/80 border-b-4 border-b-blue-300/80 p-6 sm:p-8 mt-4 sm:mt-10">
+    <!-- Header -->
+    <header class="mb-6">
+      <div class="flex items-center justify-between gap-3">
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">To-Do List</h1>
+        <span id="task-counter" class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200 shadow-sm">
+          0 tasks
+        </span>
+      </div>
+      <p class="text-sm text-slate-500 mt-1">
+        Step 9: Track due & completion dates in one column, with a Date sort toggle—saved automatically in your browser.
+      </p>
+    </header>
+
+    <!-- Add Task Form -->
+    <form id="todo-form" class="flex flex-wrap sm:flex-nowrap gap-2.5 mb-6">
+      <input
+        id="todo-input"
+        type="text"
+        placeholder="What needs to be done?"
+        autocomplete="off"
+        class="flex-1 min-w-[160px] px-4 py-2.5 text-sm rounded-xl border border-blue-200 bg-sky-50/40 text-slate-900 placeholder-slate-400 shadow-inner focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition"
+      />
+      <input
+        id="due-date-input"
+        type="date"
+        aria-label="Due date"
+        title="Optional due date"
+        class="px-3 py-2.5 text-xs font-medium rounded-xl border border-blue-200 bg-sky-50/40 text-slate-700 shadow-inner focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition cursor-pointer"
+      />
+      <button
+        id="add-priority-btn"
+        type="button"
+        title="Click to cycle priority"
+        class="px-3.5 py-2.5 text-xs font-bold uppercase tracking-wide rounded-xl border border-b-4 transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer shrink-0 bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200/80"
+      >
+        Med
+      </button>
+      <button
+        type="submit"
+        class="px-5 py-2.5 text-sm font-semibold rounded-xl bg-sky-400 text-slate-900 border border-sky-500 border-b-4 border-b-sky-600 shadow-sm hover:bg-sky-300 active:translate-y-[2px] active:border-b-2 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 transition-all cursor-pointer shrink-0"
+      >
+        Add
+      </button>
+    </form>
+
+    <!-- Search Bar -->
+    <div class="mb-3">
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Search tasks..."
+        autocomplete="off"
+        class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+      />
+    </div>
+
+    <!-- Filter Tabs -->
+    <div id="filter-tabs" class="flex items-center gap-1.5 p-1.5 mb-4 rounded-2xl bg-sky-100/80 border border-sky-200/70 shadow-inner" role="tablist" aria-label="Filter tasks">
+      <button type="button" data-filter="all" class="filter-btn flex-1 py-1.5 px-3 text-xs font-semibold rounded-xl transition-all cursor-pointer bg-sky-400 text-slate-900 border border-sky-500 border-b-2 border-b-sky-600 shadow-sm">
+        All
+      </button>
+      <button type="button" data-filter="active" class="filter-btn flex-1 py-1.5 px-3 text-xs font-semibold rounded-xl transition-all cursor-pointer text-sky-800 hover:bg-sky-200/60">
+        Active
+      </button>
+      <button type="button" data-filter="completed" class="filter-btn flex-1 py-1.5 px-3 text-xs font-semibold rounded-xl transition-all cursor-pointer text-sky-800 hover:bg-sky-200/60">
+        Completed
+      </button>
+    </div>
+
+    <!-- Column Header with Date Sort Toggle -->
+    <div id="list-header" class="flex items-center justify-between px-3 py-1.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-sky-800/80">
+      <span>Task</span>
+      <div class="flex items-center gap-2">
+        <button
+          id="sort-date-btn"
+          type="button"
+          title="Toggle sort by due/completion date"
+          class="px-2.5 py-1 rounded-lg border border-sky-200 border-b-2 border-b-sky-300 bg-sky-100 text-sky-800 hover:bg-sky-200 active:translate-y-[1px] transition-all cursor-pointer"
+        >
+          Date ⇅
+        </button>
+      </div>
+    </div>
+
+    <!-- Task List -->
+    <ul id="todo-list" class="space-y-2.5"></ul>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-10 px-4 border border-dashed border-slate-200 rounded-xl bg-slate-50/60">
+      <p class="text-sm font-medium text-slate-600">No tasks yet</p>
+      <p class="text-xs text-slate-400 mt-1">Add your first to-do item above to get started.</p>
+    </div>
+
+    <!-- Persistence Status, Backup & Clear Completed -->
+    <footer class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+      <span id="storage-status">Saved automatically to this browser</span>
+      <div class="flex items-center gap-3">
+        <button
+          id="export-btn"
+          type="button"
+          class="font-semibold text-sky-800 bg-sky-100 hover:bg-sky-200 px-2.5 py-1 rounded-lg border border-sky-200 border-b-2 border-b-sky-300 active:translate-y-[1px] transition-all cursor-pointer"
+        >
+          Export JSON
+        </button>
+        <button
+          id="import-btn"
+          type="button"
+          class="font-semibold text-sky-800 bg-sky-100 hover:bg-sky-200 px-2.5 py-1 rounded-lg border border-sky-200 border-b-2 border-b-sky-300 active:translate-y-[1px] transition-all cursor-pointer"
+        >
+          Import JSON
+        </button>
+        <input id="import-file" type="file" accept=".json,application/json" class="hidden" />
+        <button
+          id="clear-completed-btn"
+          type="button"
+          class="hidden font-medium text-slate-500 hover:text-red-600 transition cursor-pointer"
+        >
+          Clear completed
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'my_first_todo_app_v1';
+
+    const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
+
+    function sortTodosByPriority(list) {
+      return [...list].sort(
+        (a, b) => (PRIORITY_RANK[a.priority || 'medium'] ?? 1) - (PRIORITY_RANK[b.priority || 'medium'] ?? 1)
+      );
+    }
+
+    // 1. State: Load existing tasks from localStorage on startup
+    let todos = sortTodosByPriority(loadTodos());
+    let currentFilter = 'all';
+    let editingId = null;
+    let searchQuery = '';
+    let newTaskPriority = 'medium';
+    let dateSortOrder = 'none'; // 'none' | 'asc'
+
+    const todoForm = document.getElementById('todo-form');
+    const todoInput = document.getElementById('todo-input');
+    const addPriorityBtn = document.getElementById('add-priority-btn');
+    const dueDateInput = document.getElementById('due-date-input');
+    const sortDateBtn = document.getElementById('sort-date-btn');
+    const todoList = document.getElementById('todo-list');
+    const emptyState = document.getElementById('empty-state');
+    const taskCounter = document.getElementById('task-counter');
+    const storageStatus = document.getElementById('storage-status');
+    const clearCompletedBtn = document.getElementById('clear-completed-btn');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const searchInput = document.getElementById('search-input');
+    const exportBtn = document.getElementById('export-btn');
+    const importBtn = document.getElementById('import-btn');
+    const importFileInput = document.getElementById('import-file');
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveTodos() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+        storageStatus.textContent = 'Saved automatically to this browser';
+      } catch (err) {
+        storageStatus.textContent = 'Storage unavailable in this preview';
+      }
+    }
+
+    // 2. Render: Display the current list of tasks on the page
+    function renderTodos() {
+      todoList.innerHTML = '';
+
+      const remaining = todos.filter((t) => !t.completed).length;
+      const completedCount = todos.length - remaining;
+      taskCounter.textContent = `${remaining} of ${todos.length} left`;
+
+      if (completedCount > 0) {
+        clearCompletedBtn.classList.remove('hidden');
+        clearCompletedBtn.textContent = `Clear completed (${completedCount})`;
+      } else {
+        clearCompletedBtn.classList.add('hidden');
+      }
+
+      const filteredTodos = todos.filter((todo) => {
+        const matchesFilter =
+          currentFilter === 'active'
+            ? !todo.completed
+            : currentFilter === 'completed'
+            ? todo.completed
+            : true;
+        const matchesSearch =
+          !searchQuery || todo.text.toLowerCase().includes(searchQuery);
+        return matchesFilter && matchesSearch;
+      });
+
+      const visibleTodos =
+        dateSortOrder === 'none'
+          ? filteredTodos
+          : [...filteredTodos].sort((a, b) => {
+              const dateA = a.completed ? a.completedAt || '' : a.dueDate || '';
+              const dateB = b.completed ? b.completedAt || '' : b.dueDate || '';
+              if (!dateA && !dateB) return 0;
+              if (!dateA) return 1;
+              if (!dateB) return -1;
+              return dateA.localeCompare(dateB);
+            });
+
+      if (visibleTodos.length === 0) {
+        emptyState.classList.remove('hidden');
+        const titleEl = emptyState.querySelector('p:first-child');
+        const subEl = emptyState.querySelector('p:last-child');
+        if (todos.length === 0) {
+          titleEl.textContent = 'No tasks yet';
+          subEl.textContent = 'Add your first to-do item above to get started.';
+        } else if (searchQuery) {
+          titleEl.textContent = 'No matching tasks';
+          subEl.textContent = 'Try a different keyword or clear the search box.';
+        } else if (currentFilter === 'active') {
+          titleEl.textContent = 'No active tasks';
+          subEl.textContent = 'Everything is checked off!';
+        } else if (currentFilter === 'completed') {
+          titleEl.textContent = 'No completed tasks';
+          subEl.textContent = 'Check off a task to see it here.';
+        }
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      visibleTodos.forEach((todo, index) => {
+        const li = document.createElement('li');
+        li.className =
+          'flex items-center gap-2.5 p-3.5 rounded-2xl border border-blue-100 border-b-2 border-b-blue-200 bg-white shadow-sm hover:shadow-md hover:border-sky-300 transition-all';
+
+        if (editingId === todo.id) {
+          const editInput = document.createElement('input');
+          editInput.type = 'text';
+          editInput.value = todo.text;
+          editInput.className =
+            'flex-1 min-w-[120px] px-3 py-1.5 text-sm rounded-lg border border-blue-400 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500';
+
+          const editDateInput = document.createElement('input');
+          editDateInput.type = 'date';
+          editDateInput.value = todo.dueDate || '';
+          editDateInput.ariaLabel = 'Edit due date';
+          editDateInput.className =
+            'px-2 py-1.5 text-xs rounded-lg border border-blue-200 bg-sky-50/40 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500';
+
+          const commitEdit = () => saveEdit(todo.id, editInput.value, editDateInput.value);
+          editInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') commitEdit();
+            if (e.key === 'Escape') cancelEdit();
+          });
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.textContent = 'Save';
+          saveBtn.className =
+            'text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0';
+          saveBtn.addEventListener('click', commitEdit);
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.textContent = 'Cancel';
+          cancelBtn.className =
+            'text-xs font-medium text-slate-500 hover:text-slate-800 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer shrink-0';
+          cancelBtn.addEventListener('click', cancelEdit);
+
+          li.appendChild(editInput);
+          li.appendChild(editDateInput);
+          li.appendChild(saveBtn);
+          li.appendChild(cancelBtn);
+          todoList.appendChild(li);
+          editInput.focus();
+          editInput.select();
+          return;
+        }
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = Boolean(todo.completed);
+        checkbox.id = `todo-${todo.id}`;
+        checkbox.className =
+          'h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0';
+        checkbox.addEventListener('change', () => toggleTodo(todo.id));
+
+        const label = document.createElement('label');
+        label.htmlFor = `todo-${todo.id}`;
+        label.textContent = todo.text;
+        label.className = todo.completed
+          ? 'flex-1 text-sm text-slate-400 line-through cursor-pointer select-none break-words'
+          : 'flex-1 text-sm text-slate-800 cursor-pointer select-none break-words';
+
+        const priority = todo.priority || 'medium';
+        const priorityStyles = {
+          high: 'bg-rose-100 text-rose-800 border-rose-300 border-b-2 border-b-rose-400 hover:bg-rose-200/80',
+          medium: 'bg-amber-100 text-amber-800 border-amber-300 border-b-2 border-b-amber-400 hover:bg-amber-200/80',
+          low: 'bg-sky-100 text-sky-800 border-sky-300 border-b-2 border-b-sky-400 hover:bg-sky-200/80',
+        };
+        const priorityLabels = { high: 'High', medium: 'Med', low: 'Low' };
+
+        const priorityBtn = document.createElement('button');
+        priorityBtn.type = 'button';
+        priorityBtn.textContent = priorityLabels[priority] || 'Med';
+        priorityBtn.title = 'Click to change priority';
+        priorityBtn.className = `text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-xl border shadow-xs active:translate-y-[1px] transition-all cursor-pointer shrink-0 ${priorityStyles[priority] || priorityStyles.medium}`;
+        priorityBtn.addEventListener('click', () => cyclePriority(todo.id));
+
+        const dateBadge = document.createElement('span');
+        const dateInfo = formatDateBadge(todo);
+        dateBadge.textContent = dateInfo.label;
+        dateBadge.className = `text-[11px] font-medium px-2 py-0.5 rounded-lg border shrink-0 ${dateInfo.classes}`;
+
+        const reorderDisabled = dateSortOrder !== 'none';
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.textContent = '↑';
+        upBtn.title = reorderDisabled ? 'Switch back to Priority order to reorder' : 'Move up';
+        upBtn.setAttribute('aria-label', `Move "${todo.text}" up`);
+        upBtn.disabled = reorderDisabled || index === 0;
+        upBtn.className = upBtn.disabled
+          ? 'text-xs font-bold text-slate-300 px-2 py-1 rounded-lg border border-slate-100 bg-slate-50 cursor-not-allowed shrink-0'
+          : 'text-xs font-bold text-sky-800 bg-sky-100 border border-sky-200 border-b-2 border-b-sky-300 hover:bg-sky-200 px-2 py-1 rounded-lg active:translate-y-[1px] transition-all cursor-pointer shrink-0';
+        upBtn.addEventListener('click', () => moveTodo(todo.id, -1, visibleTodos));
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.textContent = '↓';
+        downBtn.title = reorderDisabled ? 'Switch back to Priority order to reorder' : 'Move down';
+        downBtn.setAttribute('aria-label', `Move "${todo.text}" down`);
+        downBtn.disabled = reorderDisabled || index === visibleTodos.length - 1;
+        downBtn.className = downBtn.disabled
+          ? 'text-xs font-bold text-slate-300 px-2 py-1 rounded-lg border border-slate-100 bg-slate-50 cursor-not-allowed shrink-0'
+          : 'text-xs font-bold text-sky-800 bg-sky-100 border border-sky-200 border-b-2 border-b-sky-300 hover:bg-sky-200 px-2 py-1 rounded-lg active:translate-y-[1px] transition-all cursor-pointer shrink-0';
+        downBtn.addEventListener('click', () => moveTodo(todo.id, 1, visibleTodos));
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.textContent = 'Edit';
+        editBtn.setAttribute('aria-label', `Edit "${todo.text}"`);
+        editBtn.className =
+          'text-xs font-medium text-slate-400 hover:text-blue-600 px-2 py-1 rounded-lg hover:bg-blue-50 transition cursor-pointer shrink-0';
+        editBtn.addEventListener('click', () => startEdit(todo.id));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.setAttribute('aria-label', `Delete "${todo.text}"`);
+        deleteBtn.className =
+          'text-xs font-medium text-slate-400 hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition cursor-pointer shrink-0';
+        deleteBtn.addEventListener('click', () => deleteTodo(todo.id));
+
+        li.appendChild(checkbox);
+        li.appendChild(label);
+        li.appendChild(dateBadge);
+        li.appendChild(priorityBtn);
+        li.appendChild(upBtn);
+        li.appendChild(downBtn);
+        li.appendChild(editBtn);
+        li.appendChild(deleteBtn);
+        todoList.appendChild(li);
+      });
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    function formatDateBadge(todo) {
+      if (todo.completed) {
+        const doneText = todo.completedAt ? formatShortDate(todo.completedAt) : 'Today';
+        return {
+          label: `Done ${doneText}`,
+          classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        };
+      }
+      if (!todo.dueDate) {
+        return {
+          label: 'No date',
+          classes: 'bg-slate-50 text-slate-400 border-slate-200',
+        };
+      }
+      const today = getTodayISO();
+      if (todo.dueDate < today) {
+        return {
+          label: `Overdue ${formatShortDate(todo.dueDate)}`,
+          classes: 'bg-rose-50 text-rose-700 border-rose-200',
+        };
+      }
+      if (todo.dueDate === today) {
+        return {
+          label: 'Due Today',
+          classes: 'bg-sky-100 text-sky-800 border-sky-300',
+        };
+      }
+      return {
+        label: `Due ${formatShortDate(todo.dueDate)}`,
+        classes: 'bg-slate-50 text-slate-600 border-slate-200',
+      };
+    }
+
+    // 3. Actions: Add a new task or toggle an existing one
+    function addTodo(text, priority = 'medium', dueDate = '') {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      const newTodo = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        text: trimmed,
+        completed: false,
+        priority,
+        dueDate: dueDate || '',
+        completedAt: '',
+      };
+
+      todos.unshift(newTodo);
+      todos = sortTodosByPriority(todos);
+      saveTodos();
+      renderTodos();
+    }
+
+    function cyclePriority(id) {
+      const order = ['low', 'medium', 'high'];
+      todos = todos.map((todo) => {
+        if (todo.id !== id) return todo;
+        const current = todo.priority || 'medium';
+        const next = order[(order.indexOf(current) + 1) % order.length];
+        return { ...todo, priority: next };
+      });
+      todos = sortTodosByPriority(todos);
+      saveTodos();
+      renderTodos();
+    }
+
+    function moveTodo(id, direction, visibleList) {
+      const visibleIdx = visibleList.findIndex((t) => t.id === id);
+      const targetVisibleIdx = visibleIdx + direction;
+      if (visibleIdx < 0 || targetVisibleIdx < 0 || targetVisibleIdx >= visibleList.length) {
+        return;
+      }
+
+      const neighborId = visibleList[targetVisibleIdx].id;
+      const fromIdx = todos.findIndex((t) => t.id === id);
+      const toIdx = todos.findIndex((t) => t.id === neighborId);
+      if (fromIdx < 0 || toIdx < 0) return;
+
+      const movedTodo = { ...todos[fromIdx] };
+      const neighborTodo = todos[toIdx];
+      const movedPriority = movedTodo.priority || 'medium';
+      const neighborPriority = neighborTodo.priority || 'medium';
+
+      // Crossing into a different priority zone updates the moved task's priority
+      if (movedPriority !== neighborPriority) {
+        movedTodo.priority = neighborPriority;
+      }
+
+      const updated = [...todos];
+      updated[fromIdx] = neighborTodo;
+      updated[toIdx] = movedTodo;
+      todos = sortTodosByPriority(updated);
+      saveTodos();
+      renderTodos();
+    }
+
+    function toggleTodo(id) {
+      const today = getTodayISO();
+      todos = todos.map((todo) => {
+        if (todo.id !== id) return todo;
+        const nextCompleted = !todo.completed;
+        return {
+          ...todo,
+          completed: nextCompleted,
+          completedAt: nextCompleted ? today : '',
+        };
+      });
+      saveTodos();
+      renderTodos();
+    }
+
+    function startEdit(id) {
+      editingId = id;
+      renderTodos();
+    }
+
+    function saveEdit(id, newText, newDueDate = '') {
+      const trimmed = newText.trim();
+      if (!trimmed) {
+        cancelEdit();
+        return;
+      }
+      todos = todos.map((todo) =>
+        todo.id === id ? { ...todo, text: trimmed, dueDate: newDueDate || '' } : todo
+      );
+      editingId = null;
+      saveTodos();
+      renderTodos();
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      renderTodos();
+    }
+
+    function deleteTodo(id) {
+      if (editingId === id) editingId = null;
+      todos = todos.filter((todo) => todo.id !== id);
+      saveTodos();
+      renderTodos();
+    }
+
+    function clearCompleted() {
+      todos = todos.filter((todo) => !todo.completed);
+      saveTodos();
+      renderTodos();
+    }
+
+    clearCompletedBtn.addEventListener('click', clearCompleted);
+
+    function setFilter(nextFilter) {
+      currentFilter = nextFilter;
+      filterButtons.forEach((btn) => {
+        const isActive = btn.dataset.filter === currentFilter;
+        btn.className = isActive
+          ? 'filter-btn flex-1 py-1.5 px-3 text-xs font-semibold rounded-xl transition-all cursor-pointer bg-sky-400 text-slate-900 border border-sky-500 border-b-2 border-b-sky-600 shadow-sm'
+          : 'filter-btn flex-1 py-1.5 px-3 text-xs font-semibold rounded-xl transition-all cursor-pointer text-sky-800 hover:bg-sky-200/60';
+      });
+      renderTodos();
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+    });
+
+    searchInput.addEventListener('input', (event) => {
+      searchQuery = event.target.value.trim().toLowerCase();
+      renderTodos();
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const data = JSON.stringify(todos, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'todos-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      storageStatus.textContent = `Exported ${todos.length} task(s) to JSON`;
+    });
+
+    importBtn.addEventListener('click', () => {
+      importFileInput.value = '';
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener('change', (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) {
+            storageStatus.textContent = 'Import failed: JSON must be a list of tasks';
+            return;
+          }
+          const sanitized = parsed
+            .filter((item) => item && typeof item.text === 'string' && item.text.trim())
+            .map((item) => ({
+              id: typeof item.id === 'string' && item.id
+                ? item.id
+                : Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+              text: item.text.trim(),
+              completed: Boolean(item.completed),
+              priority: ['high', 'medium', 'low'].includes(item.priority) ? item.priority : 'medium',
+              dueDate: typeof item.dueDate === 'string' ? item.dueDate : '',
+              completedAt: typeof item.completedAt === 'string' ? item.completedAt : '',
+            }));
+          todos = sortTodosByPriority(sanitized);
+          editingId = null;
+          saveTodos();
+          renderTodos();
+          storageStatus.textContent = `Imported ${todos.length} task(s) from JSON`;
+        } catch (err) {
+          storageStatus.textContent = 'Import failed: invalid JSON file';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function renderAddPriorityBtn() {
+      const styles = {
+        high: 'bg-rose-100 text-rose-800 border-rose-300 border-b-rose-400 hover:bg-rose-200/80',
+        medium: 'bg-amber-100 text-amber-800 border-amber-300 border-b-amber-400 hover:bg-amber-200/80',
+        low: 'bg-sky-100 text-sky-800 border-sky-300 border-b-sky-400 hover:bg-sky-200/80',
+      };
+      const labels = { high: 'High', medium: 'Med', low: 'Low' };
+      addPriorityBtn.textContent = labels[newTaskPriority];
+      addPriorityBtn.className = `px-3.5 py-2.5 text-xs font-bold uppercase tracking-wide rounded-xl border border-b-4 transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer shrink-0 ${styles[newTaskPriority]}`;
+    }
+
+    addPriorityBtn.addEventListener('click', () => {
+      const order = ['low', 'medium', 'high'];
+      newTaskPriority = order[(order.indexOf(newTaskPriority) + 1) % order.length];
+      renderAddPriorityBtn();
+    });
+
+    function updateSortDateBtn() {
+      if (dateSortOrder === 'asc') {
+        sortDateBtn.textContent = 'Date ↑ (Sorted)';
+        sortDateBtn.className =
+          'px-2.5 py-1 rounded-lg border border-sky-500 border-b-2 border-b-sky-600 bg-sky-400 text-slate-900 shadow-sm active:translate-y-[1px] transition-all cursor-pointer';
+      } else {
+        sortDateBtn.textContent = 'Date ⇅';
+        sortDateBtn.className =
+          'px-2.5 py-1 rounded-lg border border-sky-200 border-b-2 border-b-sky-300 bg-sky-100 text-sky-800 hover:bg-sky-200 active:translate-y-[1px] transition-all cursor-pointer';
+      }
+    }
+
+    sortDateBtn.addEventListener('click', () => {
+      dateSortOrder = dateSortOrder === 'none' ? 'asc' : 'none';
+      updateSortDateBtn();
+      renderTodos();
+    });
+
+    todoForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      addTodo(todoInput.value, newTaskPriority, dueDateInput.value);
+      todoInput.value = '';
+      dueDateInput.value = '';
+      todoInput.focus();
+    });
+
+    // Initial display when the page opens
+    renderTodos();
+  </script>
+</body>
+</html>
+```

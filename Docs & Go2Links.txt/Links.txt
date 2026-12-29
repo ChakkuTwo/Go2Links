@@ -1,0 +1,60 @@
+# ------------------------------------
+# Links.txt
+# This file contains Groups of Links
+# Supports indented sub-groups for multi-tier navigation
+# ------------------------------------
+
+[@TopMenuFiles]
+Links.txt
+#Links2.txt
+
+
+[@CONFIG]
+Title=ChakkuTwo page
+# LAYOUT OPTIONS:
+#   - CASCADED : Shows category buttons first, then drill down into sub-screens
+#   - ALL      : Shows all groups and links on a single scrolling page
+layout = CASCADED
+subgroup_threshold = 5
+
+[Dev Docs]
+ChakkuTwo Lab Architecture | LinkFiles/ChakkuTwo_Lab_System _Architecture.html
+FlaskLogPost | LinkFiles/FlaskLogPost.png
+
+[APPs]
+MyApps   |  https://myappshub.chakkutwo.com/
+FlaskLogPost |  http://FlaskLogPost.chakkutwo.com/
+chakkutwo.com/rust | https://chakkutwo.com/rust/
+rust.chakkutwo.com | https://rust.chakkutwo.com/
+ToDo List. ( MyApps) | https://ToDo.chakkutwo.com/
+ToDo List ( local)  |  
+
+
+[  in Dev & Experimentall  ]
+Chakkutwo.in |  http://Chakkutwo.in/
+Netlify  |  https://chakkutwo.netlify.app/
+App in PythonAnywhere  |  https://chakkutwo.pythonanywhere.com
+ 
+[ Adhi & Nora ]
+  Adhi & Nora Latest videos | https://photos.app.goo.gl/MnfJZPcArDmRJ4UA9
+  Nora's Chorunnal Cermony  | https://photos.app.goo.gl/FsK9uPTLzm3fzTQR7
+  Haloween 2026 | https://photos.app.goo.gl/X4wkZ1PxZFwghuqp6
+Adhi@School 2026 Oct | https://photos.app.goo.gl/QVys4h14fd2ge1Gs9
+    
+[ Parties & Gatherings ]
+    Kids @ Dhaeya&Mohit Engagement Party | https://photos.app.goo.gl/8rXVjtDHQdtUFfZHA
+    Vinod's 69th Birthday @Tracy | https://photos.app.goo.gl/5HhhdGPyCXktuUfz5
+    
+
+[   Social ]
+My Youtube Channel | https://youtube.com/@chakkuTwo 
+My Instagram Channel  | https://instagram.com/@chakku2
+ ChakkuTwo.com in GCP VM ( this menu)  |  http://ChakkuTwo.com/
+  #My pictures | Gallery.html path=./Gallery1
+some pictures |  Gallery1/Gallery.html
+
+[ Games ]
+Snake Game | LinkFiles/Snake_Game.html
+Pong Game  | ./LinkFiles/Pong_Game.html
+
+

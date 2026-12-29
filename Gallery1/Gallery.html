@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Gallery</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #183a66 0%, #0d2342 60%, #08162b 100%);
+      color: #f8fafc;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+      background: #112644;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1.5px solid #244b7a;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: #1e3a60;
+      color: #fef08a;
+      border: 1px solid #3567a1;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background: #254a78;
+      border-color: #fbbf24;
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      color: #fef08a;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-align: left;
+      word-break: break-word;
+      line-height: 1.4;
+      width: 100%;
+      border-top: 1px solid rgba(36, 75, 122, 0.6);
+      padding-top: 10px;
+      margin-top: 2px;
+    }
+
+    /* Responsive Grid for Cards */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .media-card {
+      background: #112644;
+      border-radius: 14px;
+      border: 1.5px solid #244b7a;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-card:hover {
+      transform: translateY(-3px);
+      border-color: #fbbf24;
+    }
+
+    .thumbnail-box {
+      width: 100%;
+      height: 110px;
+      background: #0a192f;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumbnail-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .folder-placeholder {
+      font-size: 2.2rem;
+      color: #60a5fa;
+      font-weight: bold;
+    }
+
+    .video-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fbbf24;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid #fbbf24;
+    }
+
+    .media-title {
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f8fafc;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .error-msg {
+      grid-column: 1 / -1;
+      background: #7f1d1d;
+      color: #fef08a;
+      border: 1px solid #f87171;
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Modal Viewer */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(8, 22, 43, 0.92);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-content-wrapper {
+      position: relative;
+      max-width: 90%;
+      max-height: 90%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .modal-media {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 12px;
+      border: 2px solid #3567a1;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .close-modal {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      background: #7f1d1d;
+      color: #fef08a;
+      border: 1.5px solid #f87171;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-title {
+      margin-top: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fef08a;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-bar">
+      <div class="header-top">
+        <button class="nav-btn" onclick="goBack()">← Back</button>
+        <button class="nav-btn" onclick="goHome()">🏠 Home</button>
+      </div>
+      <h1 id="galleryTitle">Media Gallery</h1>
+    </div>
+
+    <div id="mediaGrid" class="media-grid"></div>
+  </div>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div id="mediaModal" class="modal" onclick="closeModal()">
+    <div class="modal-content-wrapper" onclick="event.stopPropagation()">
+      <button class="close-modal" onclick="closeModal()">×</button>
+      <div id="modalContainer"></div>
+      <div id="modalTitle" class="modal-title"></div>
+    </div>
+  </div>
+
+  <script>
+    function loadGallery() {
+      var urlParams = new URLSearchParams(window.location.search);
+      var folderPath = urlParams.get("path");
+
+      var basePath = "";
+      var jsonFile = "Gallery_Contents.json";
+      var displayTitle = "Media Gallery";
+
+      if (folderPath) {
+        folderPath = folderPath.trim().replace(/^\.\/+/, "").replace(/\/+$/, "");
+        if (folderPath !== "") {
+          basePath = folderPath + "/";
+          jsonFile = basePath + "Gallery_Contents.json";
+          
+          var pathSegments = folderPath.split("/");
+          var rawFolderName = pathSegments[pathSegments.length - 1];
+          displayTitle = rawFolderName.replace(/_/g, " ").replace(/-/g, " ");
+        }
+      }
+
+      var titleEl = document.getElementById("galleryTitle");
+      titleEl.textContent = displayTitle;
+      document.title = displayTitle;
+
+      fetch(jsonFile + "?t=" + new Date().getTime())
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP error! status: " + res.status);
+          return res.json();
+        })
+        .then(function(items) {
+          var grid = document.getElementById("mediaGrid");
+          grid.innerHTML = "";
+
+          if (!items || items.length === 0) {
+            grid.innerHTML = '<div class="error-msg">This gallery folder is empty.</div>';
+            return;
+          }
+
+          items.forEach(function(item) {
+            var card = document.createElement("div");
+            card.className = "media-card";
+
+            var thumbBox = document.createElement("div");
+            thumbBox.className = "thumbnail-box";
+
+            if (item.type === "folder") {
+              var folderPlaceholder = document.createElement("div");
+              folderPlaceholder.className = "folder-placeholder";
+              folderPlaceholder.textContent = "📁";
+              thumbBox.appendChild(folderPlaceholder);
+
+              card.onclick = function() {
+                var nextPath = basePath ? basePath + item.source : item.source;
+                window.location.href = "Gallery.html?path=" + encodeURIComponent(nextPath);
+              };
+            } else {
+              var img = document.createElement("img");
+              var thumbSrc = item.thumbnail;
+              if (basePath && !thumbSrc.startsWith(basePath)) {
+                thumbSrc = basePath + thumbSrc;
+              }
+              img.src = thumbSrc;
+              img.alt = item.title;
+              thumbBox.appendChild(img);
+
+              if (item.type === "video") {
+                var badge = document.createElement("div");
+                badge.className = "video-badge";
+                badge.textContent = "▶ VIDEO";
+                thumbBox.appendChild(badge);
+              }
+
+              card.onclick = function() { openModal(item, basePath); };
+            }
+
+            var title = document.createElement("div");
+            title.className = "media-title";
+            title.textContent = item.title;
+
+            card.appendChild(thumbBox);
+            card.appendChild(title);
+            grid.appendChild(card);
+          });
+        })
+        .catch(function(err) {
+          console.error("Fetch error:", err);
+          var grid = document.getElementById("mediaGrid");
+          grid.innerHTML = '<div class="error-msg">Could not load <b>' + jsonFile + '</b>.<br><small style="color:#fef08a;">If opening locally via file://, run a local Python server (python3 -m http.server).</small></div>';
+        });
+    }
+
+    function goBack() {
+      var urlParams = new URLSearchParams(window.location.search);
+      var folderPath = urlParams.get("path");
+
+      if (folderPath) {
+        var parts = folderPath.trim().replace(/\/+$/, "").split("/");
+        parts.pop();
+        if (parts.length > 0) {
+          var parentPath = parts.join("/") + "/";
+          window.location.href = "Gallery.html?path=" + encodeURIComponent(parentPath);
+          return;
+        }
+      }
+
+      window.location.href = 'Gallery.html';
+    }
+
+    function goHome() {
+      window.location.href = 'Gallery.html';
+    }
+
+    function openModal(item, basePath) {
+      var modal = document.getElementById("mediaModal");
+      var container = document.getElementById("modalContainer");
+      var titleEl = document.getElementById("modalTitle");
+      
+      container.innerHTML = "";
+      titleEl.textContent = item.title;
+
+      var mediaSrc = item.source;
+      if (basePath && !mediaSrc.startsWith(basePath)) {
+        mediaSrc = basePath + mediaSrc.replace(/^\.\/+/, "");
+      }
+
+      if (item.type === "video") {
+        var video = document.createElement("video");
+        video.className = "modal-media";
+        video.src = mediaSrc;
+        video.controls = true;
+        video.autoplay = true;
+        container.appendChild(video);
+      } else {
+        var img = document.createElement("img");
+        img.className = "modal-media";
+        img.src = mediaSrc;
+        container.appendChild(img);
+      }
+
+      modal.style.display = "flex";
+    }
+
+    function closeModal() {
+      var modal = document.getElementById("mediaModal");
+      var container = document.getElementById("modalContainer");
+      container.innerHTML = "";
+      modal.style.display = "none";
+    }
+
+    loadGallery();
+  </script>
+</body>
+</html>

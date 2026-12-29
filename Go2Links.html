@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go2Links</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 25%, #183a66 0%, #0d2342 60%, #08162b 100%);
+      padding: 24px 16px;
+    }
+
+    .card {
+      background: #112644;
+      border-radius: 18px;
+      padding: 14px 16px 22px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+      border: 1px solid #244b7a;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0a192f;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid #2e5c94;
+      border-bottom: 2px solid #fbbf24;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .heading-block { min-width: 0; flex: 1 1 auto; }
+    h1 {
+      font-size: 1.18rem;
+      color: #fef08a;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .home-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1e3a60;
+      color: #fef08a;
+      border: 1px solid #4777ad;
+      border-radius: 9px;
+      padding: 9px 12px;
+      min-height: 42px;
+      font-size: .88rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .home-btn:active { background: #2b5688; }
+
+    .msg-box {
+      display: none;
+      background: #7f1d1d;
+      color: #fef08a;
+      border: 1px solid #f87171;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      text-align: left;
+    }
+    .link-group { display:flex; flex-direction:column; gap:10px; margin-bottom:8px; }
+
+    /* Group names are clear but deliberately quieter than the buttons. */
+    .group-title {
+      font-size: .78rem;
+      font-weight: 650;
+      letter-spacing: .045em;
+      color: #a9c8e8;
+      padding: 3px 2px 5px;
+      border-bottom: 1px solid #355477;
+      margin-bottom: 1px;
+    }
+    .category-title {
+      font-size: .88rem;
+      font-weight: 700;
+      letter-spacing: .045em;
+      color: #fbbf24;
+      margin: 2px 0 10px;
+      text-align: left;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #355477;
+    }
+    .subgroup-title {
+      font-size: .76rem;
+      font-weight: 650;
+      letter-spacing: .035em;
+      color: #a9c8e8;
+      margin: 8px 0 2px 3px;
+      padding-left: 8px;
+      border-left: 2px solid #4777ad;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      background: #1e3a60;
+      color: #fef08a;
+      border: 1px solid #4777ad;
+      padding: 9px 12px;
+      min-height: 42px;
+      border-radius: 9px;
+      font-size: .88rem;
+      font-weight: 650;
+      cursor: pointer;
+      margin: 0 0 3px;
+      text-decoration: none;
+      width: fit-content;
+    }
+    .back-btn:hover { background:#254a78; border-color:#fbbf24; }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 50px;
+      padding: 14px 14px;
+      font-size: 1rem;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      background: #205184;
+      border-radius: 11px;
+      border: 1px solid #5687bb;
+      box-shadow: 0 2px 5px rgba(0,0,0,.22);
+      text-align: center;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      transition: background .12s ease;
+    }
+    .link-btn:hover { background:#2b659f; border-color:#fbbf24; color:#fff7c2; }
+    .link-btn:active { background:#173d66; }
+    .link-btn-indent { margin-left: 8px; width: calc(100% - 8px); }
+    .invalid-link { opacity:.8; border:1px dashed #f87171; color:#fecaca; cursor:not-allowed; }
+    .invalid-link:hover { background:#205184; border-color:#f87171; color:#fecaca; }
+    .collection-description { color:#a9c8e8; font-size:.82rem; line-height:1.4; text-align:left; margin:-4px 3px 8px; }
+    .empty-message { color:#bfdbfe; font-size:.9rem; text-align:left; padding:10px 4px; }
+
+    /* Quiet deployment marker: visible to the operator, unobtrusive to users. */
+    .deployment-marker {
+      position: fixed;
+      right: 5px;
+      bottom: 5px;
+      max-width: 45vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: .01em;
+      color: rgba(235,244,255,.88);
+      background: rgba(8,22,43,.76);
+      border: 1px solid rgba(148,163,184,.32);
+      border-radius: 4px;
+      padding: 4px 6px;
+      pointer-events: none;
+      user-select: none;
+      z-index: 5;
+    }
+
+    @media (max-width:520px) {
+      body { padding:8px 6px; align-items:flex-start; }
+      .card { padding:10px 9px 18px; border-radius:14px; }
+      .card-header { padding:10px 9px; margin-bottom:12px; gap:7px; }
+      h1 { font-size:1.08rem; }
+      .home-btn { padding:8px 10px; min-height:40px; font-size:.84rem; }
+      .link-btn { min-height:50px; padding:13px 9px; font-size:1rem; }
+      .links-list { gap:11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="heading-block">
+        <h1 id="pageTitle">Go2Links</h1>
+      </div>
+      <a id="homeButton" class="home-btn" href="#">⌂ Home</a>
+    </div>
+
+    <div id="msgBox" class="msg-box" role="status" aria-live="polite"></div>
+    <div id="appContainer" class="links-list"></div>
+  </div>
+  <div id="deploymentMarker" class="deployment-marker" aria-hidden="true">Checking host…</div>
+
+  <script>
+
+    // Go2Links JSON edition. One JSON file per collection.
+    var displayMode = "cascaded", subgroupThreshold = 2, globalParsedData = [];
+    var msgTimer = null, pageTitle = "Go2Links", menuTitle = "Go2Links", collectionMode = false;
+    var collections = [], selectedCollection = null;
+    var route = { view: "menu", path: [] };
+    var ROOT_FILE = "Links.json";
+    var HOST_MARKER_FILE = "host.json";
+
+    function showPopup(message) {
+      var box = document.getElementById("msgBox");
+      box.textContent = message; box.style.display = "block";
+      if (msgTimer) clearTimeout(msgTimer);
+      msgTimer = setTimeout(function() { box.style.display = "none"; }, 6500);
+    }
+    function setPageTitle(title) {
+      pageTitle = title || "Go2Links";
+      document.getElementById("pageTitle").textContent = pageTitle;
+      document.title = pageTitle;
+    }
+    function validateDestination(value) {
+      var v = (value || "").trim();
+      if (!v) return { valid:false, reason:"Missing destination" };
+      if (/[\u0000-\u001F\u007F]/.test(v) || v.indexOf("|") >= 0) return { valid:false, reason:"Contains invalid characters" };
+      if (/^https?:\/\//i.test(v)) {
+        try {
+          var u = new URL(v);
+          if ((u.protocol !== "http:" && u.protocol !== "https:") || !u.hostname || /\s/.test(v))
+            return {valid:false, reason:"Malformed web address"};
+          if (u.hostname.indexOf("..") >= 0 || u.hostname.charAt(0) === "." || u.hostname.charAt(u.hostname.length-1) === ".")
+            return {valid:false, reason:"Malformed web address"};
+          return {valid:true, type:"web"};
+        } catch(e) { return {valid:false, reason:"Malformed web address"}; }
+      }
+      if (/^[a-z][a-z0-9+.-]*:/i.test(v) || /^[/\\]/.test(v) || /^\/\//.test(v))
+        return {valid:false, reason:"Only HTTP(S) URLs or relative local paths are supported"};
+      var pathPart = v.split(/[?#]/)[0];
+      if (!pathPart || /\\/.test(pathPart) || pathPart.endsWith("/") || pathPart.split("/").some(function(x){return x === "";}))
+        return {valid:false, reason:"Malformed relative file path"};
+      return {valid:true, type:"local"};
+    }
+    function fetchJsonFile(filename) {
+      var url = filename + (filename.indexOf("?") >= 0 ? "&" : "?") + "_g2l=" + Date.now();
+      return fetch(url, {cache:"no-store"}).then(function(response) {
+        if (!response.ok) {
+          if (response.status === 404) throw new Error("File " + filename + " missing.");
+          throw new Error("Unable to read file " + filename + " (HTTP " + response.status + ").");
+        }
+        return response.json();
+      }).catch(function(error) {
+        if (error instanceof SyntaxError) throw new Error("Invalid JSON in " + filename + ".");
+        throw error;
+      });
+    }
+    function normalizeCollection(data, filename) {
+      if (!data || typeof data !== "object" || !Array.isArray(data.groups))
+        throw new Error("Invalid JSON structure in " + filename + ": expected a groups array.");
+      var cfg = data.config && typeof data.config === "object" ? data.config : {};
+      var layout = String(cfg.layout || "cascaded").toLowerCase();
+      if (layout !== "all" && layout !== "cascaded") layout = "cascaded";
+      var threshold = Number.parseInt(cfg.subgroupThreshold, 10);
+      if (!Number.isFinite(threshold) || threshold < 0) threshold = 2;
+      function normalizeGroups(input, depth) {
+        if (!Array.isArray(input)) throw new Error("Every groups property must be an array.");
+        return input.map(function(g) {
+          if (!g || typeof g !== "object" || typeof g.title !== "string" || !g.title.trim())
+            throw new Error("Each group must have a non-empty title.");
+          var links = Array.isArray(g.links) ? g.links.map(function(item) {
+            if (!item || typeof item.label !== "string") throw new Error("Each link needs a label.");
+            var url = typeof item.url === "string" ? item.url : "";
+            return {label:item.label, url:url, validation:validateDestination(url)};
+          }) : [];
+          return {title:g.title, links:links, groups:normalizeGroups(Array.isArray(g.groups) ? g.groups : [], depth+1)};
+        });
+      }
+      return {
+        filename:filename,
+        title:typeof cfg.title === "string" && cfg.title.trim() ? cfg.title.trim() : filename,
+        description:typeof cfg.description === "string" ? cfg.description : "",
+        config:{layout:layout, subgroupThreshold:threshold},
+        groups:normalizeGroups(data.groups, 0),
+        error:null
+      };
+    }
+    function createLinkButton(item, isIndented) {
+      var validation = item.validation || validateDestination(item.url);
+      if (!validation.valid) {
+        var invalid = document.createElement("div");
+        invalid.className = "link-btn invalid-link" + (isIndented ? " link-btn-indent" : "");
+        invalid.textContent = "⚠ " + item.label;
+        invalid.title = validation.reason + ": " + (item.url || "(empty)");
+        invalid.setAttribute("aria-disabled", "true");
+        return invalid;
+      }
+      var btn = document.createElement("a");
+      btn.className = "link-btn" + (isIndented ? " link-btn-indent" : "");
+      btn.textContent = item.label; btn.href = item.url;
+      if (validation.type === "web") { btn.target="_blank"; btn.rel="noopener noreferrer"; }
+      return btn;
+    }
+    function makeBackButton(label, action) {
+      var btn=document.createElement("a"); btn.className="back-btn"; btn.href="#"; btn.textContent="← "+label;
+      btn.onclick=function(e){e.preventDefault();action();}; return btn;
+    }
+    function saveRoute(pushHistory) {
+      var state={g2l:true,view:route.view,collection:selectedCollection?selectedCollection.filename:null,path:route.path.slice()};
+      if(pushHistory) history.pushState(state,"",location.pathname+location.search);
+      else history.replaceState(state,"",location.pathname+location.search);
+    }
+    function applyRoute(next, pushHistory) {
+      route={view:next.view||"collection",path:Array.isArray(next.path)?next.path.slice():[]};
+      if(pushHistory) saveRoute(true);
+      renderApp();
+    }
+    function findGroupPath(groups, path) {
+      var current = groups, found = null;
+      for (var i=0; i<path.length; i++) {
+        var index = path[i];
+        if (!Number.isInteger(index) || index < 0 || index >= current.length) return null;
+        found = current[index]; current = found.groups;
+      }
+      return found;
+    }
+    function showCollectionsMenu() {
+      route={view:"menu",path:[]};
+      var container=document.getElementById("appContainer"); container.innerHTML="";
+      setPageTitle(menuTitle);
+      collections.forEach(function(collection) {
+        var btn=document.createElement("a"); btn.className="link-btn";
+        btn.textContent=collection.error?collection.filename:collection.title; btn.href="#";
+        btn.onclick=function(e){e.preventDefault();if(collection.error){showPopup(collection.error);return;}selectCollection(collection,true);};
+        container.appendChild(btn);
+        if(!collection.error && collection.description) {
+          var d=document.createElement("div"); d.className="collection-description"; d.textContent=collection.description; container.appendChild(d);
+        }
+      });
+    }
+    function selectCollection(collection, pushHistory) {
+      selectedCollection=collection; globalParsedData=collection.groups;
+      displayMode=collection.config.layout; subgroupThreshold=collection.config.subgroupThreshold;
+      route={view:"collection",path:[]}; setPageTitle(collection.title);
+      saveRoute(!!pushHistory); renderApp();
+    }
+    function renderAllGroups(groups, container, depth) {
+      groups.forEach(function(group) {
+        if (!group.links.length && !group.groups.length) return;
+        var div=document.createElement("div"); div.className="link-group";
+        var title=document.createElement("div");
+        title.className=depth===0?"group-title":"subgroup-title";
+        title.textContent=group.title; div.appendChild(title);
+        group.links.forEach(function(item){div.appendChild(createLinkButton(item, depth>0));});
+        renderAllGroups(group.groups, div, depth+1);
+        container.appendChild(div);
+      });
+    }
+    function renderApp() {
+      if (collectionMode && route.view==="menu") { selectedCollection=null; globalParsedData=[]; showCollectionsMenu(); return; }
+      if (!selectedCollection) { var empty=document.getElementById("appContainer"); empty.innerHTML=""; setPageTitle(menuTitle); return; }
+      var container=document.getElementById("appContainer"); container.innerHTML="";
+      if (displayMode==="all") { renderAllGroups(globalParsedData,container,0); return; }
+
+      var path=route.path||[];
+      if (!path.length) {
+        globalParsedData.forEach(function(group,index) {
+          if (!group.links.length && !group.groups.length) return;
+          var b=document.createElement("a"); b.className="link-btn"; b.textContent=group.title; b.href="#";
+          b.onclick=function(e){e.preventDefault();applyRoute({view:"collection",path:[index]},true);};
+          container.appendChild(b);
+        });
+        return;
+      }
+      container.appendChild(makeBackButton("Back to Collection",function(){applyRoute({view:"collection",path:[]},true);}));
+      var current=findGroupPath(globalParsedData,path);
+      if (!current) { showPopup("This category is no longer available in the JSON file."); applyRoute({view:"collection",path:[]},false); return; }
+      var title=document.createElement("div"); title.className="category-title"; title.textContent=current.title; container.appendChild(title);
+      current.links.forEach(function(item){container.appendChild(createLinkButton(item,false));});
+      current.groups.forEach(function(child,index) {
+        if (!child.links.length && !child.groups.length) return;
+        if (child.groups.length || child.links.length > subgroupThreshold) {
+          var b=document.createElement("a"); b.className="link-btn"; b.textContent="📁 "+child.title; b.href="#";
+          b.onclick=function(e){e.preventDefault();applyRoute({view:"collection",path:path.concat(index)},true);};
+          container.appendChild(b);
+        } else {
+          var subTitle=document.createElement("div"); subTitle.className="subgroup-title"; subTitle.textContent=child.title;
+          container.appendChild(subTitle);
+          child.links.forEach(function(item){container.appendChild(createLinkButton(item,true));});
+        }
+      });
+    }
+    function loadDeploymentMarker() {
+      var marker = document.getElementById("deploymentMarker");
+      if (!marker) return;
+      var url = HOST_MARKER_FILE + "?_g2l=" + Date.now();
+      fetch(url, { cache: "no-store" })
+        .then(function(response) {
+          if (!response.ok) throw new Error("Missing " + HOST_MARKER_FILE);
+          return response.json();
+        })
+        .then(function(info) {
+          var parts = [];
+          if (info.provider && info.provider !== "unknown") parts.push(info.provider);
+          if (info.hostname) parts.push(info.hostname);
+          var text = parts.length ? parts.join(" · ") : "Marker loaded (no host info)";
+          marker.textContent = text;
+          var details = [];
+          if (info.provider) details.push("Provider/Board: " + info.provider);
+          if (info.hostname) details.push("Hostname: " + info.hostname);
+          if (info.arch) details.push("Arch: " + info.arch);
+          if (info.generated_at) details.push("Generated: " + info.generated_at);
+          marker.title = details.join("\n");
+        })
+        .catch(function() {
+          marker.textContent = "No marker file (" + HOST_MARKER_FILE + ")";
+          marker.title = "Could not load " + HOST_MARKER_FILE + " from this server.";
+        });
+    }
+    function loadRoot(rootData) {
+      var rootCfg=rootData.config && typeof rootData.config==="object"?rootData.config:{};
+      menuTitle=typeof rootCfg.title==="string"&&rootCfg.title.trim()?rootCfg.title.trim():"Go2Links";
+      var names=Array.isArray(rootData.collections)?rootData.collections.filter(function(x){return typeof x==="string"&&x.trim();}).map(function(x){return x.trim();}):[];
+      if (!names.length) names=[ROOT_FILE];
+      if (names.length===1) {
+        var only=names[0];
+        var promise=only.toLowerCase()===ROOT_FILE.toLowerCase()?Promise.resolve(rootData):fetchJsonFile(only);
+        promise.then(function(data){var c=normalizeCollection(data,only);collectionMode=false;collections=[c];selectCollection(c,false);})
+          .catch(function(err){collectionMode=false;selectedCollection=null;setPageTitle(only);document.getElementById("appContainer").innerHTML="";showPopup(err.message||("Unable to read "+only));});
+        return;
+      }
+      collectionMode=true; collections=[]; selectedCollection=null; route={view:"menu",path:[]};
+      Promise.all(names.map(function(name) {
+        var promise=name.toLowerCase()===ROOT_FILE.toLowerCase()?Promise.resolve(rootData):fetchJsonFile(name);
+        return promise.then(function(data){return normalizeCollection(data,name);})
+          .catch(function(err){return {filename:name,title:name,description:"",error:err.message||("Unable to read "+name)};});
+      })).then(function(result){collections=result;showCollectionsMenu();saveRoute(false);});
+    }
+    document.getElementById("homeButton").onclick=function(e) {
+      e.preventDefault();
+      if(collectionMode){selectedCollection=null;globalParsedData=[];applyRoute({view:"menu",path:[]},true);}
+      else if(selectedCollection){applyRoute({view:"collection",path:[]},true);}
+    };
+    window.addEventListener("popstate",function(e) {
+      if(e.state&&e.state.g2l) {
+        if(e.state.view==="menu"){selectedCollection=null;globalParsedData=[];route={view:"menu",path:[]};showCollectionsMenu();return;}
+        var c=collections.find(function(x){return x.filename===e.state.collection;});
+        if(c&&!c.error){selectedCollection=c;globalParsedData=c.groups;displayMode=c.config.layout;subgroupThreshold=c.config.subgroupThreshold;route={view:"collection",path:Array.isArray(e.state.path)?e.state.path:[]};setPageTitle(c.title);renderApp();}
+      } else if(collectionMode){selectedCollection=null;globalParsedData=[];route={view:"menu",path:[]};showCollectionsMenu();}
+    });
+    // Load host marker from host.json (shows a clear notice if missing).
+    loadDeploymentMarker();
+    fetchJsonFile(ROOT_FILE).then(loadRoot).catch(function(error) {
+      collectionMode=false; collections=[]; selectedCollection=null; globalParsedData=[];
+      setPageTitle("Go2Links"); document.getElementById("appContainer").innerHTML="";
+      showPopup(error.message||"Could not load Links.json.");
+    });
+  </script>
+</body>
+</html>

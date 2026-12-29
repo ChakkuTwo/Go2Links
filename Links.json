@@ -1,0 +1,146 @@
+{
+  "config": {
+    "title": "ChakkuTwo page",
+    "layout": "cascaded",
+    "subgroupThreshold": 5
+  },
+  "collections": [
+    "Links.json"
+  ],
+  "groups": [
+    {
+      "title": "Dev Docs",
+      "links": [
+        {
+          "label": "ChakkuTwo Lab Architecture",
+          "url": "LinkFiles/ChakkuTwo_Lab_System _Architecture.html"
+        },
+        {
+          "label": "FlaskLogPost",
+          "url": "LinkFiles/FlaskLogPost.png"
+        }
+      ],
+      "groups": []
+    },
+    {
+      "title": "APPs",
+      "links": [
+        {
+          "label": "MyApps",
+          "url": "https://myappshub.chakkutwo.com/"
+        },
+        {
+          "label": "FlaskLogPost",
+          "url": "http://FlaskLogPost.chakkutwo.com/"
+        },
+        {
+          "label": "chakkutwo.com/rust",
+          "url": "https://chakkutwo.com/rust/"
+        },
+        {
+          "label": "rust.chakkutwo.com",
+          "url": "https://rust.chakkutwo.com/"
+        },
+        {
+          "label": "ToDo List. ( MyApps)",
+          "url": "https://ToDo.chakkutwo.com/"
+        },
+        {
+          "label": "ToDo List ( local)",
+          "url": ""
+        }
+      ],
+      "groups": []
+    },
+    {
+      "title": "in Dev & Experimentall",
+      "links": [
+        {
+          "label": "Chakkutwo.in",
+          "url": "http://Chakkutwo.in/"
+        },
+        {
+          "label": "Netlify",
+          "url": "https://chakkutwo.netlify.app/"
+        },
+        {
+          "label": "App in PythonAnywhere",
+          "url": "https://chakkutwo.pythonanywhere.com"
+        }
+      ],
+      "groups": []
+    },
+    {
+      "title": "Adhi & Nora",
+      "links": [
+        {
+          "label": "Adhi & Nora Latest videos",
+          "url": "https://photos.app.goo.gl/MnfJZPcArDmRJ4UA9"
+        },
+        {
+          "label": "Nora's Chorunnal Cermony",
+          "url": "https://photos.app.goo.gl/FsK9uPTLzm3fzTQR7"
+        },
+        {
+          "label": "Haloween 2026",
+          "url": "https://photos.app.goo.gl/X4wkZ1PxZFwghuqp6"
+        },
+        {
+          "label": "Adhi@School 2026 Oct",
+          "url": "https://photos.app.goo.gl/QVys4h14fd2ge1Gs9"
+        }
+      ],
+      "groups": []
+    },
+    {
+      "title": "Parties & Gatherings",
+      "links": [
+        {
+          "label": "Kids @ Dhaeya&Mohit Engagement Party",
+          "url": "https://photos.app.goo.gl/8rXVjtDHQdtUFfZHA"
+        },
+        {
+          "label": "Vinod's 69th Birthday @Tracy",
+          "url": "https://photos.app.goo.gl/5HhhdGPyCXktuUfz5"
+        }
+      ],
+      "groups": []
+    },
+    {
+      "title": "Social",
+      "links": [
+        {
+          "label": "My Youtube Channel",
+          "url": "https://youtube.com/@chakkuTwo"
+        },
+        {
+          "label": "My Instagram Channel",
+          "url": "https://instagram.com/@chakku2"
+        },
+        {
+          "label": "ChakkuTwo.com in GCP VM ( this menu)",
+          "url": "http://ChakkuTwo.com/"
+        },
+        {
+          "label": "some pictures",
+          "url": "Gallery1/Gallery.html"
+        }
+      ],
+      "groups": []
+    },
+    {
+      "title": "Games",
+      "links": [
+        {
+          "label": "Snake Game",
+          "url": "LinkFiles/Snake_Game.html"
+        },
+        {
+          "label": "Pong Game",
+          "url": "./LinkFiles/Pong_Game.html"
+        }
+      ],
+      "groups": []
+    }
+  ]
+}

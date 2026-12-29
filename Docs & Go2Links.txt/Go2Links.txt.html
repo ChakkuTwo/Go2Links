@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go2Links</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 25%, #183a66 0%, #0d2342 60%, #08162b 100%);
+      padding: 24px 16px;
+    }
+
+    .card {
+      background: #112644;
+      border-radius: 18px;
+      padding: 14px 16px 22px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+      border: 1px solid #244b7a;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0a192f;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid #2e5c94;
+      border-bottom: 2px solid #fbbf24;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .heading-block { min-width: 0; flex: 1 1 auto; }
+    h1 {
+      font-size: 1.18rem;
+      color: #fef08a;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .home-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1e3a60;
+      color: #fef08a;
+      border: 1px solid #4777ad;
+      border-radius: 9px;
+      padding: 9px 12px;
+      min-height: 42px;
+      font-size: .88rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .home-btn:active { background: #2b5688; }
+
+    .msg-box {
+      display: none;
+      background: #7f1d1d;
+      color: #fef08a;
+      border: 1px solid #f87171;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      text-align: left;
+    }
+    .link-group { display:flex; flex-direction:column; gap:10px; margin-bottom:8px; }
+
+    /* Group names are clear but deliberately quieter than the buttons. */
+    .group-title {
+      font-size: .78rem;
+      font-weight: 650;
+      letter-spacing: .045em;
+      color: #a9c8e8;
+      padding: 3px 2px 5px;
+      border-bottom: 1px solid #355477;
+      margin-bottom: 1px;
+    }
+    .category-title {
+      font-size: .88rem;
+      font-weight: 700;
+      letter-spacing: .045em;
+      color: #fbbf24;
+      margin: 2px 0 10px;
+      text-align: left;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #355477;
+    }
+    .subgroup-title {
+      font-size: .76rem;
+      font-weight: 650;
+      letter-spacing: .035em;
+      color: #a9c8e8;
+      margin: 8px 0 2px 3px;
+      padding-left: 8px;
+      border-left: 2px solid #4777ad;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      background: #1e3a60;
+      color: #fef08a;
+      border: 1px solid #4777ad;
+      padding: 9px 12px;
+      min-height: 42px;
+      border-radius: 9px;
+      font-size: .88rem;
+      font-weight: 650;
+      cursor: pointer;
+      margin: 0 0 3px;
+      text-decoration: none;
+      width: fit-content;
+    }
+    .back-btn:hover { background:#254a78; border-color:#fbbf24; }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 50px;
+      padding: 14px 14px;
+      font-size: 1rem;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      background: #205184;
+      border-radius: 11px;
+      border: 1px solid #5687bb;
+      box-shadow: 0 2px 5px rgba(0,0,0,.22);
+      text-align: center;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      transition: background .12s ease;
+    }
+    .link-btn:hover { background:#2b659f; border-color:#fbbf24; color:#fff7c2; }
+    .link-btn:active { background:#173d66; }
+    .link-btn-indent { margin-left: 8px; width: calc(100% - 8px); }
+    .invalid-link { opacity:.8; border:1px dashed #f87171; color:#fecaca; cursor:not-allowed; }
+    .invalid-link:hover { background:#205184; border-color:#f87171; color:#fecaca; }
+    .collection-description { color:#a9c8e8; font-size:.82rem; line-height:1.4; text-align:left; margin:-4px 3px 8px; }
+    .empty-message { color:#bfdbfe; font-size:.9rem; text-align:left; padding:10px 4px; }
+
+    @media (max-width:520px) {
+      body { padding:8px 6px; align-items:flex-start; }
+      .card { padding:10px 9px 18px; border-radius:14px; }
+      .card-header { padding:10px 9px; margin-bottom:12px; gap:7px; }
+      h1 { font-size:1.08rem; }
+      .home-btn { padding:8px 10px; min-height:40px; font-size:.84rem; }
+      .link-btn { min-height:50px; padding:13px 9px; font-size:1rem; }
+      .links-list { gap:11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="heading-block">
+        <h1 id="pageTitle">Go2Links</h1>
+      </div>
+      <a id="homeButton" class="home-btn" href="#">⌂ Home</a>
+    </div>
+
+    <div id="msgBox" class="msg-box" role="status" aria-live="polite"></div>
+    <div id="appContainer" class="links-list"></div>
+  </div>
+
+  <script>
+    // Go2Links consolidated edition. Collection data remains in LinksX.txt files.
+    var displayMode = "cascaded", subgroupThreshold = 2, globalParsedData = {};
+    var msgTimer = null, pageTitle = "Go2Links", menuTitle = "Go2Links", collectionMode = false;
+    var collections = [], selectedCollection = null;
+    var route = { view: "menu", category: "", subgroup: "" };
+    var defaultData = "[@CONFIG]\nTITLE=Go2Links\nLAYOUT=cascaded\nSUBGROUP_THRESHOLD=2\n\n[ Sample Links ]\nOpenAI | https://openai.com";
+
+    function showPopup(message) {
+      var box = document.getElementById("msgBox"); box.textContent = message; box.style.display = "block";
+      if (msgTimer) clearTimeout(msgTimer);
+      msgTimer = setTimeout(function() { box.style.display = "none"; }, 6500);
+    }
+    function setPageTitle(title) {
+      pageTitle = title || "Go2Links";
+      document.getElementById("pageTitle").textContent = pageTitle;
+      document.title = pageTitle;
+    }
+    function isCommentOrBlank(line) { var t = line.trim(); return !t || t.charAt(0) === "#"; }
+
+    function validateDestination(value) {
+      var valueTrimmed = (value || "").trim();
+      if (!valueTrimmed) return { valid:false, reason:"Missing destination" };
+      if (/[\u0000-\u001F\u007F]/.test(valueTrimmed) || valueTrimmed.indexOf("|") >= 0) return { valid:false, reason:"Contains invalid characters" };
+      if (/^https?:\/\//i.test(valueTrimmed)) {
+        try {
+          var parsed = new URL(valueTrimmed);
+          if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !parsed.hostname || /\s/.test(valueTrimmed)) return {valid:false, reason:"Malformed web address"};
+          if (parsed.hostname.indexOf("..") >= 0 || parsed.hostname.charAt(0) === "." || parsed.hostname.charAt(parsed.hostname.length-1) === ".") return {valid:false, reason:"Malformed web address"};
+          return {valid:true, type:"web"};
+        } catch (e) { return {valid:false, reason:"Malformed web address"}; }
+      }
+      if (/^[a-z][a-z0-9+.-]*:/i.test(valueTrimmed) || /^[/\\]/.test(valueTrimmed) || /^\/\//.test(valueTrimmed)) return {valid:false, reason:"Only HTTP(S) URLs or relative local paths are supported"};
+      var pathPart = valueTrimmed.split(/[?#]/)[0];
+      if (!pathPart || /\\/.test(pathPart) || pathPart.endsWith("/") || pathPart.split("/").some(function(part){ return part === ""; })) return {valid:false, reason:"Malformed relative file path"};
+      return {valid:true, type:"local"};
+    }
+
+    function parseLinksFile(rawText, allowTopMenuFiles) {
+      var root = {}, currentMainGroup = null, currentSubGroup = null, section = "data";
+      var config = { title:"", description:"", layout:"cascaded", subgroupThreshold:2, hasTopMenuFiles:false, topMenuFiles:[] };
+      rawText.split(/\r?\n/).forEach(function(line) {
+        if (isCommentOrBlank(line)) return;
+        var trimmed = line.trim(), indentMatch = line.match(/^(\s*)/), indentLength = indentMatch ? indentMatch[1].length : 0;
+        if (trimmed.charAt(0) === "[" && trimmed.charAt(trimmed.length-1) === "]") {
+          var header = trimmed.slice(1,-1).trim(), lower = header.toLowerCase();
+          if (lower === "@config") { section="config"; currentMainGroup=null; currentSubGroup=null; return; }
+          if (allowTopMenuFiles && lower === "@topmenufiles") { section="topmenufiles"; config.hasTopMenuFiles=true; currentMainGroup=null; currentSubGroup=null; return; }
+          if (lower.charAt(0) === "@") { section="other-special"; currentMainGroup=null; currentSubGroup=null; return; }
+          section="data";
+          if (!header) { currentSubGroup=null; if (indentLength===0) currentMainGroup=null; return; }
+          if (indentLength===0) {
+            currentMainGroup=header; currentSubGroup=null;
+            if (!root[currentMainGroup]) root[currentMainGroup]={links:[],subgroups:{}};
+          } else if (currentMainGroup) {
+            currentSubGroup=header;
+            if (!root[currentMainGroup].subgroups[currentSubGroup]) root[currentMainGroup].subgroups[currentSubGroup]={links:[]};
+          }
+          return;
+        }
+        if (section === "config") {
+          var eq=trimmed.indexOf("="); if(eq<0) return;
+          var key=trimmed.slice(0,eq).trim().toLowerCase(), value=trimmed.slice(eq+1).trim(), low=value.toLowerCase();
+          if(section === "config" && key==="title") config.title=value;
+          else if(section === "config" && key==="heading" && !config.title) config.title=value;
+          else if(section === "config" && key==="description") config.description=value;
+          else if(section === "config" && key==="layout" && (low==="all" || low==="cascaded")) config.layout=low;
+          else if(section === "config" && ["subgroup_threshold","subgroup_theshhold","sub_threshold","sub_limit"].indexOf(key)>=0) { var n=parseInt(value,10); if(!isNaN(n) && n>=0) config.subgroupThreshold=n; }
+          return;
+        }
+        if (section === "topmenufiles") { config.topMenuFiles.push(trimmed); return; }
+        if (section !== "data" || !currentMainGroup) return;
+        var parts=trimmed.split("|"), label=parts[0].trim(), url=parts.length>1?parts.slice(1).join("|").trim():"";
+        if(!label) return;
+        var item={label:label,url:url,validation:validateDestination(url)};
+        if(indentLength>0 && currentSubGroup) root[currentMainGroup].subgroups[currentSubGroup].links.push(item);
+        else root[currentMainGroup].links.push(item);
+      });
+      return {groups:root,config:config};
+    }
+
+    function fetchTextFile(filename) {
+      var url=filename+(filename.indexOf("?")>=0?"&":"?")+"_g2l="+Date.now();
+      return fetch(url,{cache:"no-store"}).then(function(response){
+        if(!response.ok) { if(response.status===404) throw new Error("File "+filename+" missing."); throw new Error("Unable to read file "+filename+" (HTTP "+response.status+")."); }
+        return response.text();
+      }).catch(function(error){ if(error && error.message) throw error; throw new Error("Unable to read file "+filename+"."); });
+    }
+    function createLinkButton(item,isIndented) {
+      var validation=item.validation || validateDestination(item.url);
+      if(!validation.valid) {
+        var invalid=document.createElement("div"); invalid.className="link-btn invalid-link"+(isIndented?" link-btn-indent":"");
+        invalid.textContent="⚠ "+item.label; invalid.title=validation.reason+": "+(item.url||"(empty)"); invalid.setAttribute("aria-disabled","true"); return invalid;
+      }
+      var btn=document.createElement("a"); btn.className="link-btn"+(isIndented?" link-btn-indent":""); btn.textContent=item.label; btn.href=item.url;
+      if(validation.type==="web"){btn.target="_blank";btn.rel="noopener noreferrer";}
+      return btn;
+    }
+    function makeBackButton(label,action) {
+      var btn=document.createElement("a"); btn.className="back-btn"; btn.href="#"; btn.textContent="← "+label;
+      btn.onclick=function(e){e.preventDefault();action();}; return btn;
+    }
+    function saveRoute(pushHistory) {
+      var state={g2l:true,view:route.view,collection:selectedCollection?selectedCollection.filename:null,category:route.category||"",subgroup:route.subgroup||""};
+      if(pushHistory) history.pushState(state,"",location.pathname+location.search);
+      else history.replaceState(state,"",location.pathname+location.search);
+    }
+    function applyRoute(next,pushHistory) {
+      route={view:next.view||"collection",category:next.category||"",subgroup:next.subgroup||""};
+      if(pushHistory) saveRoute(true);
+      renderApp();
+    }
+    function showCollectionsMenu() {
+      route={view:"menu",category:"",subgroup:""};
+      var container=document.getElementById("appContainer");container.innerHTML="";setPageTitle(menuTitle);
+      collections.forEach(function(collection){
+        var btn=document.createElement("a");btn.className="link-btn";btn.textContent=collection.error?collection.filename:collection.title;btn.href="#";
+        btn.onclick=function(e){e.preventDefault();if(collection.error){showPopup(collection.error);return;}selectCollection(collection,true);};container.appendChild(btn);
+        if(!collection.error && collection.description){var d=document.createElement("div");d.className="collection-description";d.textContent=collection.description;container.appendChild(d);}
+      });
+    }
+    function selectCollection(collection,pushHistory) {
+      selectedCollection=collection;globalParsedData=collection.parsed.groups;displayMode=collection.parsed.config.layout;subgroupThreshold=collection.parsed.config.subgroupThreshold;
+      route={view:"collection",category:"",subgroup:""};setPageTitle(collection.title);
+      if(pushHistory) saveRoute(true); else saveRoute(false);
+      renderApp();
+    }
+    function renderApp() {
+      if(collectionMode && route.view==="menu"){selectedCollection=null;globalParsedData={};showCollectionsMenu();return;}
+      if(!selectedCollection){var empty=document.getElementById("appContainer");empty.innerHTML="";setPageTitle(menuTitle);return;}
+      var container=document.getElementById("appContainer");container.innerHTML="";
+      var mainGroupNames=Object.keys(globalParsedData), multi=collectionMode&&selectedCollection!==null;
+      var mainCat=route.category||"", subCat=route.subgroup||"";
+      if(mainCat && globalParsedData[mainCat]) {
+        if(subCat && globalParsedData[mainCat].subgroups[subCat]) {
+          container.appendChild(makeBackButton("Back to Collection",function(){applyRoute({view:"collection"},true);}));
+          var st=document.createElement("div");st.className="category-title";st.textContent=subCat;container.appendChild(st);
+          globalParsedData[mainCat].subgroups[subCat].links.forEach(function(item){container.appendChild(createLinkButton(item,false));});
+        } else {
+          container.appendChild(makeBackButton("Back to Collection",function(){applyRoute({view:"collection"},true);}));
+          var title=document.createElement("div");title.className="category-title";title.textContent=mainCat;container.appendChild(title);
+          globalParsedData[mainCat].links.forEach(function(item){container.appendChild(createLinkButton(item,false));});
+          Object.keys(globalParsedData[mainCat].subgroups).forEach(function(sn){var sg=globalParsedData[mainCat].subgroups[sn];if(!sg.links.length)return;
+            if(sg.links.length<=subgroupThreshold){var subTitle=document.createElement("div");subTitle.className="subgroup-title";subTitle.textContent=sn;container.appendChild(subTitle);sg.links.forEach(function(item){container.appendChild(createLinkButton(item,true));});}
+            else {var b=document.createElement("a");b.className="link-btn";b.textContent="📁 "+sn;b.href="#";b.onclick=function(e){e.preventDefault();applyRoute({view:"collection",category:mainCat,subgroup:sn},true);};container.appendChild(b);}
+          });
+        }
+      } else if(displayMode==="all") {
+        mainGroupNames.forEach(function(groupName){var g=globalParsedData[groupName];if(!g.links.length&&!Object.keys(g.subgroups).length)return;
+          var div=document.createElement("div");div.className="link-group";var title=document.createElement("div");title.className="group-title";title.textContent=groupName;div.appendChild(title);
+          g.links.forEach(function(item){div.appendChild(createLinkButton(item,false));});
+          Object.keys(g.subgroups).forEach(function(sn){var sg=g.subgroups[sn];if(!sg.links.length)return;var st=document.createElement("div");st.className="subgroup-title";st.textContent=sn;div.appendChild(st);sg.links.forEach(function(item){div.appendChild(createLinkButton(item,true));});});container.appendChild(div);
+        });
+      } else {
+        mainGroupNames.forEach(function(groupName){var g=globalParsedData[groupName];if(!g.links.length&&!Object.keys(g.subgroups).length)return;var b=document.createElement("a");b.className="link-btn";b.textContent=groupName;b.href="#";b.onclick=function(e){e.preventDefault();applyRoute({view:"collection",category:groupName},true);};container.appendChild(b);});
+      }
+    }
+    function loadSingleCollection(filename,rootText) {
+      var promise=filename.toLowerCase()==="links.txt"?Promise.resolve(rootText):fetchTextFile(filename);
+      promise.then(function(text){var parsed=parseLinksFile(text,false),c={filename:filename,title:parsed.config.title||filename,description:parsed.config.description,parsed:parsed,error:null};
+        collectionMode=false;collections=[c];selectCollection(c,false);
+      }).catch(function(error){collectionMode=false;selectedCollection=null;globalParsedData={};setPageTitle(filename);document.getElementById("appContainer").innerHTML="";showPopup(error.message||("Unable to read file "+filename+"."));});
+    }
+    function loadCollections(rootText,rootParsed) {
+      var filenames=rootParsed.config.topMenuFiles;
+      if(!filenames.length){collectionMode=false;loadSingleCollection("Links.txt",rootText);return;}
+      if(filenames.length===1){collectionMode=false;loadSingleCollection(filenames[0],rootText);return;}
+      collectionMode=true;collections=[];selectedCollection=null;route={view:"menu",category:"",subgroup:""};
+      Promise.all(filenames.map(function(filename){var name=filename.trim();
+        if(name.toLowerCase()==="links.txt"){var rp=parseLinksFile(rootText,false);return Promise.resolve({filename:name,title:rp.config.title||name,description:rp.config.description,parsed:rp,error:null});}
+        return fetchTextFile(name).then(function(text){var parsed=parseLinksFile(text,false);return {filename:name,title:parsed.config.title||name,description:parsed.config.description,parsed:parsed,error:null};})
+          .catch(function(error){return {filename:name,title:name,description:"",parsed:null,error:error.message||("Unable to read file "+name+".")};});
+      })).then(function(result){collections=result;showCollectionsMenu();saveRoute(false);});
+    }
+    document.getElementById("homeButton").onclick=function(e){e.preventDefault();
+      if(collectionMode){selectedCollection=null;globalParsedData={};applyRoute({view:"menu"},true);}
+      else if(selectedCollection){applyRoute({view:"collection"},true);}
+    };
+    window.addEventListener("popstate",function(e){
+      if(e.state && e.state.g2l){
+        if(e.state.view==="menu"){selectedCollection=null;globalParsedData={};route={view:"menu",category:"",subgroup:""};showCollectionsMenu();return;}
+        var c=collections.find(function(x){return x.filename===e.state.collection;});
+        if(c&&!c.error){selectedCollection=c;globalParsedData=c.parsed.groups;displayMode=c.parsed.config.layout;subgroupThreshold=c.parsed.config.subgroupThreshold;route={view:e.state.view||"collection",category:e.state.category||"",subgroup:e.state.subgroup||""};setPageTitle(c.title);renderApp();}
+      } else if(collectionMode){selectedCollection=null;globalParsedData={};route={view:"menu",category:"",subgroup:""};showCollectionsMenu();}
+    });
+
+    fetchTextFile("Links.txt").then(function(rootText){var rootParsed=parseLinksFile(rootText,true);
+      menuTitle=rootParsed.config.title||"Go2Links";
+      if(rootParsed.config.hasTopMenuFiles) loadCollections(rootText,rootParsed);
+      else {collectionMode=false;var c={filename:"Links.txt",title:rootParsed.config.title||"Go2Links",description:rootParsed.config.description,parsed:rootParsed,error:null};collections=[c];selectCollection(c,false);}
+    }).catch(function(error){menuTitle="Go2Links";var parsed=parseLinksFile(defaultData,false),c={filename:"Built-in sample",title:parsed.config.title,description:"",parsed:parsed,error:null};collectionMode=false;collections=[c];selectCollection(c,false);showPopup(error.message||"Could not load Links.txt. Showing built-in sample links.");});
+  </script>
+</body>
+</html>

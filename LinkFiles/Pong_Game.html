@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* General body styling */
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a3a, #0f1a2a); /* Dark blue gradient */
+            margin: 0;
+            font-family: 'Press Start 2P', cursive;
+            color: #ecf0f1;
+            padding: 15px; /* Added some padding */
+            box-sizing: border-box;
+            overflow-y: auto; /* Allow scrolling if content overflows */
+        }
+
+        /* Game container styling */
+        .game-container {
+            background-color: #0d151f; /* Even darker background for container */
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 95%; /* Increased max-width for responsiveness */
+            width: 600px; /* Wider for Pong */
+            box-sizing: border-box;
+        }
+
+        /* Game title */
+        h1 {
+            color: #3498db; /* Blue for title */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+            margin-bottom: 10px;
+            font-size: 2em; /* Larger title */
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* Score display */
+        .score-display {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 400px;
+            font-size: 1.8em; /* Larger score font */
+            color: #f1c40f; /* Yellow for scores */
+            margin-bottom: 15px;
+        }
+
+        /* Canvas styling */
+        canvas {
+            background-color: #000; /* Black background for classic Pong */
+            border: 5px solid #2ecc71; /* Green border */
+            border-radius: 10px;
+            display: block;
+            touch-action: none; /* Disable default touch actions */
+            width: 100%; /* Fluid width */
+            max-width: 500px; /* Max width for canvas */
+            aspect-ratio: 4 / 3; /* Classic Pong aspect ratio */
+        }
+
+        /* Game messages */
+        #game-message {
+            font-size: 1.3em;
+            color: #e74c3c; /* Red for game messages */
+            margin-top: 15px;
+            text-align: center;
+            min-height: 1.5em;
+        }
+
+        /* Control buttons container */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px; /* Space between buttons */
+            margin-top: 20px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        /* Individual control buttons */
+        .control-btn {
+            background: linear-gradient(180deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 25px; /* Generous padding for touch */
+            font-size: 1.5em; /* Larger font for arrows */
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+            font-family: 'Press Start 2P', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .control-btn:hover {
+            background: linear-gradient(180deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            background: #2980b9;
+        }
+
+        /* Start/Restart button */
+        #start-restart-btn {
+            background: linear-gradient(180deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            font-size: 1.4em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+            font-family: 'Press Start 2P', cursive;
+            margin-top: 20px;
+        }
+
+        #start-restart-btn:hover {
+            background: linear-gradient(180deg, #27ae60, #2ecc71);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        #start-restart-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+            background: #27ae60;
+        }
+
+        /* Media queries for responsiveness */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 15px;
+                width: 100%;
+                border-radius: 10px;
+                gap: 15px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .score-display {
+                font-size: 1.4em;
+            }
+
+            canvas {
+                border-width: 3px;
+                border-radius: 8px;
+            }
+
+            #game-message {
+                font-size: 1em;
+            }
+
+            .controls {
+                gap: 10px;
+                max-width: 250px;
+            }
+
+            .control-btn {
+                padding: 12px 20px;
+                font-size: 1.2em;
+                border-radius: 6px;
+            }
+
+            #start-restart-btn {
+                padding: 12px 25px;
+                font-size: 1.2em;
+                border-radius: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>PONG</h1>
+        <div class="score-display">
+            <div id="player1-score">YOU: 0</div>
+            <div id="player2-score">AI: 0</div>
+        </div>
+        <canvas id="gameCanvas"></canvas>
+        <div id="game-message"></div>
+        <div class="controls">
+            <button class="control-btn" id="up-btn">▲</button>
+            <button class="control-btn" id="down-btn">▼</button>
+        </div>
+        <button id="start-restart-btn">Start Game</button>
+    </div>
+
+    <script>
+        // Get canvas and its context
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Get UI elements
+        const player1ScoreDisplay = document.getElementById('player1-score');
+        const player2ScoreDisplay = document.getElementById('player2-score');
+        const gameMessage = document.getElementById('game-message');
+        const startRestartBtn = document.getElementById('start-restart-btn');
+        const upBtn = document.getElementById('up-btn');
+        const downBtn = document.getElementById('down-btn');
+
+        // Game settings
+        const PADDLE_WIDTH = 10;
+        const PADDLE_HEIGHT = 80;
+        const BALL_RADIUS = 8;
+        const PLAYER_SPEED = 5;
+        const AI_SPEED_FACTOR = 0.05; // Reduced from 0.08 to 0.05 for slower AI reaction
+        const MAX_SCORE = 5; // Score to win the game
+
+        let gameInterval; // Stores the interval ID for the game loop
+        let gameRunning = false; // Flag to indicate if the game is active
+
+        // Game objects
+        let player1 = {
+            x: 0,
+            y: (canvas.height / 2) - (PADDLE_HEIGHT / 2),
+            width: PADDLE_WIDTH,
+            height: PADDLE_HEIGHT,
+            score: 0,
+            dy: 0 // Delta Y for movement
+        };
+
+        let player2 = { // AI paddle
+            x: canvas.width - PADDLE_WIDTH,
+            y: (canvas.height / 2) - (PADDLE_HEIGHT / 2),
+            width: PADDLE_WIDTH,
+            height: PADDLE_HEIGHT,
+            score: 0
+        };
+
+        let ball = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            radius: BALL_RADIUS,
+            speedX: 0, // Initial speed will be set on serve
+            speedY: 0,
+            initialSpeed: 3, // Reduced from 4 to 3 for slower initial ball speed
+            maxSpeed: 7 // Reduced from 10 to 7 for slower max ball speed
+        };
+
+        // --- Initialization and Resizing ---
+
+        // Function to set canvas dimensions based on container and aspect ratio
+        function setCanvasDimensions() {
+            const containerWidth = canvas.parentElement.clientWidth;
+            // Maintain 4:3 aspect ratio, max width 500px for the canvas
+            const maxWidth = 500;
+            let currentWidth = Math.min(containerWidth, maxWidth);
+            let currentHeight = (currentWidth / 4) * 3;
+
+            // Ensure dimensions are reasonable and adjust if necessary
+            if (currentHeight > window.innerHeight * 0.6) { // Prevent canvas from being too tall
+                currentHeight = window.innerHeight * 0.6;
+                currentWidth = (currentHeight / 3) * 4;
+            }
+
+            canvas.width = currentWidth;
+            canvas.height = currentHeight;
+
+            // Update paddle positions relative to new canvas size
+            player1.x = 0;
+            player1.y = (canvas.height / 2) - (player1.height / 2);
+            player2.x = canvas.width - player2.width;
+            player2.y = (canvas.height / 2) - (player2.height / 2);
+
+            // Reset ball position if game is not running
+            if (!gameRunning) {
+                resetBall();
+            }
+            drawGame(); // Redraw game elements
+        }
+
+        // Set initial canvas dimensions
+        setCanvasDimensions();
+
+        // Recalculate canvas dimensions on window resize
+        window.addEventListener('resize', setCanvasDimensions);
+
+        // --- Game Core Functions ---
+
+        // Initialize or reset the game state
+        function initGame() {
+            player1.score = 0;
+            player2.score = 0;
+            updateScores();
+            gameMessage.textContent = '';
+            resetBall();
+            gameRunning = true;
+            startGameLoop();
+            startRestartBtn.textContent = 'Restart Game';
+        }
+
+        // Start the game loop
+        function startGameLoop() {
+            if (gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(gameTick, 1000 / 60); // 60 frames per second
+        }
+
+        // Main game loop function
+        function gameTick() {
+            if (!gameRunning) {
+                clearInterval(gameInterval);
+                return;
+            }
+
+            updatePaddlePositions();
+            moveBall();
+            checkBallCollision();
+            aiMovement();
+            drawGame();
+        }
+
+        // Draw all game elements
+        function drawGame() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw court line (dashed line in the middle)
+            ctx.strokeStyle = '#ecf0f1'; // White
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 10]); // Dashed line
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.stroke();
+            ctx.setLineDash([]); // Reset line dash
+
+            // Draw paddles
+            ctx.fillStyle = '#3498db'; // Blue paddles
+            ctx.fillRect(player1.x, player1.y, player1.width, player1.height);
+            ctx.fillRect(player2.x, player2.y, player2.width, player2.height);
+
+            // Draw ball
+            ctx.fillStyle = '#e74c3c'; // Red ball
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Update player paddle position
+        function updatePaddlePositions() {
+            player1.y += player1.dy;
+
+            // Keep player paddle within bounds
+            if (player1.y < 0) {
+                player1.y = 0;
+            }
+            if (player1.y + player1.height > canvas.height) {
+                player1.y = canvas.height - player1.height;
+            }
+        }
+
+        // Move the ball
+        function moveBall() {
+            ball.x += ball.speedX;
+            ball.y += ball.speedY;
+        }
+
+        // Check for ball collisions
+        function checkBallCollision() {
+            // Wall collision (top/bottom)
+            if (ball.y + ball.radius > canvas.height || ball.y - ball.radius < 0) {
+                ball.speedY *= -1; // Reverse vertical direction
+            }
+
+            // Paddle collision (Player 1 - left)
+            if (ball.x - ball.radius < player1.x + player1.width &&
+                ball.y + ball.radius > player1.y &&
+                ball.y - ball.radius < player1.y + player1.height &&
+                ball.speedX < 0) // Only check if ball is moving towards the paddle
+            {
+                // Calculate where the ball hit the paddle (relative to paddle center)
+                let collidePoint = ball.y - (player1.y + player1.height / 2);
+                // Normalize the value (-1 to 1)
+                collidePoint = collidePoint / (player1.height / 2);
+                // Calculate angle (max 45 degrees, or PI/4 radians)
+                let angleRad = collidePoint * (Math.PI / 4);
+
+                // Adjust ball speed based on initial speed and angle
+                let currentBallSpeed = Math.sqrt(ball.speedX * ball.speedX + ball.speedY * ball.speedY);
+                currentBallSpeed = Math.min(currentBallSpeed * 1.1, ball.maxSpeed); // Increase speed slightly, cap at max
+
+                ball.speedX = currentBallSpeed * Math.cos(angleRad);
+                ball.speedY = currentBallSpeed * Math.sin(angleRad);
+
+                // Reverse direction (always move away from the paddle)
+                ball.speedX *= -1;
+            }
+
+            // Paddle collision (Player 2 - right / AI)
+            if (ball.x + ball.radius > player2.x &&
+                ball.y + ball.radius > player2.y &&
+                ball.y - ball.radius < player2.y + player2.height &&
+                ball.speedX > 0) // Only check if ball is moving towards the paddle
+            {
+                // Calculate where the ball hit the paddle (relative to paddle center)
+                let collidePoint = ball.y - (player2.y + player2.height / 2);
+                // Normalize the value (-1 to 1)
+                collidePoint = collidePoint / (player2.height / 2);
+                // Calculate angle (max 45 degrees, or PI/4 radians)
+                let angleRad = collidePoint * (Math.PI / 4);
+
+                // Adjust ball speed based on initial speed and angle
+                let currentBallSpeed = Math.sqrt(ball.speedX * ball.speedX + ball.speedY * ball.speedY);
+                currentBallSpeed = Math.min(currentBallSpeed * 1.1, ball.maxSpeed); // Increase speed slightly, cap at max
+
+                ball.speedX = currentBallSpeed * Math.cos(angleRad);
+                ball.speedY = currentBallSpeed * Math.sin(angleRad);
+
+                // Reverse direction (always move away from the paddle)
+                ball.speedX *= -1;
+            }
+
+            // Goal collision (left side - Player 2 scores)
+            if (ball.x - ball.radius < 0) {
+                player2.score++;
+                updateScores();
+                resetBall();
+                checkWinCondition();
+            }
+
+            // Goal collision (right side - Player 1 scores)
+            if (ball.x + ball.radius > canvas.width) {
+                player1.score++;
+                updateScores();
+                resetBall();
+                checkWinCondition();
+            }
+        }
+
+        // AI movement for Player 2
+        function aiMovement() {
+            // Simple AI: move towards the ball's y position
+            if (ball.y > player2.y + player2.height / 2) {
+                player2.y += AI_SPEED_FACTOR * (ball.y - (player2.y + player2.height / 2));
+            } else if (ball.y < player2.y + player2.height / 2) {
+                player2.y -= AI_SPEED_FACTOR * ((player2.y + player2.height / 2) - ball.y);
+            }
+
+            // Keep AI paddle within bounds
+            if (player2.y < 0) {
+                player2.y = 0;
+            }
+            if (player2.y + player2.height > canvas.height) {
+                player2.y = canvas.height - player2.height;
+            }
+        }
+
+        // Reset ball to center and give it a random initial direction
+        function resetBall() {
+            ball.x = canvas.width / 2;
+            ball.y = canvas.height / 2;
+            ball.speedX = (Math.random() < 0.5 ? 1 : -1) * ball.initialSpeed; // Random horizontal direction
+            ball.speedY = (Math.random() * 2 - 1) * ball.initialSpeed * 0.5; // Random vertical direction, less steep
+        }
+
+        // Update score display
+        function updateScores() {
+            player1ScoreDisplay.textContent = `YOU: ${player1.score}`;
+            player2ScoreDisplay.textContent = `AI: ${player2.score}`;
+        }
+
+        // Check for game win/loss condition
+        function checkWinCondition() {
+            if (player1.score >= MAX_SCORE) {
+                gameMessage.textContent = 'YOU WIN! Press "Restart Game" to play again.';
+                gameRunning = false;
+                clearInterval(gameInterval);
+            } else if (player2.score >= MAX_SCORE) {
+                gameMessage.textContent = 'AI WINS! Press "Restart Game" to play again.';
+                gameRunning = false;
+                clearInterval(gameInterval);
+            }
+        }
+
+        // --- Event Listeners ---
+
+        // Keyboard controls for Player 1
+        document.addEventListener('keydown', e => {
+            if (!gameRunning) return;
+            if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
+                player1.dy = -PLAYER_SPEED;
+            } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
+                player1.dy = PLAYER_SPEED;
+            }
+        });
+
+        document.addEventListener('keyup', e => {
+            if (!gameRunning) return;
+            if ((e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') && player1.dy < 0) {
+                player1.dy = 0;
+            } else if ((e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') && player1.dy > 0) {
+                player1.dy = 0;
+            }
+        });
+
+        // Touch controls for Player 1 (swipe on canvas)
+        let touchStartY = 0;
+        let paddleInitialY = 0;
+
+        canvas.addEventListener('touchstart', e => {
+            if (!gameRunning) return;
+            e.preventDefault(); // Prevent scrolling
+            touchStartY = e.touches[0].clientY;
+            paddleInitialY = player1.y;
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', e => {
+            if (!gameRunning) return;
+            e.preventDefault(); // Prevent scrolling
+            const touchCurrentY = e.touches[0].clientY;
+            const deltaY = touchCurrentY - touchStartY;
+            player1.y = paddleInitialY + deltaY;
+
+            // Clamp paddle position
+            if (player1.y < 0) {
+                player1.y = 0;
+            }
+            if (player1.y + player1.height > canvas.height) {
+                player1.y = canvas.height - player1.height;
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => {
+            if (!gameRunning) return;
+            player1.dy = 0; // Stop paddle movement on touch end
+        });
+
+        // On-screen control buttons for Player 1
+        upBtn.addEventListener('mousedown', () => {
+            if (!gameRunning) return;
+            player1.dy = -PLAYER_SPEED;
+        });
+        upBtn.addEventListener('mouseup', () => {
+            if (!gameRunning) return;
+            player1.dy = 0;
+        });
+        upBtn.addEventListener('mouseleave', () => { // Stop if mouse leaves button while pressed
+            if (!gameRunning) return;
+            player1.dy = 0;
+        });
+        upBtn.addEventListener('touchstart', (e) => {
+            if (!gameRunning) return;
+            e.preventDefault();
+            player1.dy = -PLAYER_SPEED;
+        }, { passive: false });
+        upBtn.addEventListener('touchend', () => {
+            if (!gameRunning) return;
+            player1.dy = 0;
+        });
+
+        downBtn.addEventListener('mousedown', () => {
+            if (!gameRunning) return;
+            player1.dy = PLAYER_SPEED;
+        });
+        downBtn.addEventListener('mouseup', () => {
+            if (!gameRunning) return;
+            player1.dy = 0;
+        });
+        downBtn.addEventListener('mouseleave', () => { // Stop if mouse leaves button while pressed
+            if (!gameRunning) return;
+            player1.dy = 0;
+        });
+        downBtn.addEventListener('touchstart', (e) => {
+            if (!gameRunning) return;
+            e.preventDefault();
+            player1.dy = PLAYER_SPEED;
+        }, { passive: false });
+        downBtn.addEventListener('touchend', () => {
+            if (!gameRunning) return;
+            player1.dy = 0;
+        });
+
+
+        // Start/Restart button functionality
+        startRestartBtn.addEventListener('click', () => {
+            initGame();
+        });
+
+        // Initial message when the page loads
+        gameMessage.textContent = `First to ${MAX_SCORE} points wins! Press "Start Game" to begin.`;
+        drawGame(); // Draw initial state
+    </script>
+</body>
+</html>
+
